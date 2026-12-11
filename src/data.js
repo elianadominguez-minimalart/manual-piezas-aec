@@ -120,9 +120,12 @@ export const CONTEXTS = {
     pieces: [
       ...micBanner(3, [0.087, 0.095, 0.826, 0.153], [0.109, 0.243, 0.782, 0.452]),
       { id: 'footer', name: 'Footer', dev: 'ambos', dim: '1850 × 245', fmt: '.webp', kb: '50 KB', note: SAME, chips: [NO_MOBILE], z: { 'mic3-d': [0, 0.819, 0.126, 0.082] } },
+      { id: 'patron', name: 'Patrón de fondo', dev: 'ambos', dim: '1850 × 700', fmt: '.webp', kb: '50 KB',
+        note: `Los elementos gráficos van solo en los laterales, la zona central queda libre. ${SAME}`, chips: [NO_MOBILE], z: { 'mic3-d': [0, 0.255, 1, 0.331] } },
       { id: 'botones', name: 'Botones', dev: 'ambos', dim: '800 × 360', fmt: '.webp', kb: '50 KB', note: SAME,
         z: { 'mic3-d': [0.754, 0.556, 0.18, 0.069], 'mic3-m': [0.145, 0.85, 0.7, 0.08] } },
       { id: 'chico', name: 'Banner chico', dev: 'ambos', dim: '878 × 465', fmt: '.webp', kb: '50 KB', note: SAME, z: { 'mic3-d': [0.494, 0.647, 0.44, 0.14] } },
+      bgColor,
     ],
   },
   ficha: {
@@ -170,7 +173,7 @@ export const TITLES = {
 export const VARIANTS = [
   ['mic1', 'Variante 1', 'Patrón de fondo y botones'],
   ['mic2', 'Variante 2', 'Patrón lateral y footer lateral'],
-  ['mic3', 'Variante 3', 'Botones y banner chico'],
+  ['mic3', 'Variante 3', 'Patrón de fondo, botones y banner chico'],
 ]
 
 export const DEVICES = [
