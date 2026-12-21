@@ -6,6 +6,7 @@ import TopBar from './components/TopBar'
 import DesktopOnly from './components/DesktopOnly'
 import PieceList from './components/PieceList'
 import Preview from './components/Preview'
+import ButtonsSection from './components/ButtonsSection'
 
 const fromHash = () => {
   const h = window.location.hash.slice(1)
@@ -42,7 +43,7 @@ export default function App() {
   }
 
   // Vista de la captura: la elegida si la pieza va ahí; si no, la primera donde va
-  const keys = Object.keys(selected.z).filter((k) => SHOTS[k])
+  const keys = Object.keys(selected?.z || {}).filter((k) => SHOTS[k])
   const currentView = view && keys.includes(view) ? view : keys[0] || null
   const label = currentView && SHOTS[currentView].label
   const availableViews = currentView ? Object.keys(SHOTS).filter((k) => SHOTS[k].label === label && CONTEXTS[ctx].pieces.some((p) => k in p.z)) : []
@@ -75,6 +76,14 @@ export default function App() {
     setView(null)
   }
 
+  // Desktop ↔ mobile: si la pieza no va en esa vista pero su par sí, se pasa al par
+  const pairPiece = selected?.pair && all.find((p) => p.id === selected.pair.id)
+  const reachable = (k) => k in (selected?.z || {}) || (!!pairPiece && k in pairPiece.z)
+  function switchView(k) {
+    if (!(k in selected.z) && pairPiece && k in pairPiece.z) setSelectedId(pairPiece.id)
+    setView(k)
+  }
+
   function selectPiece(id) {
     setSelectedId(id)
     setView(null)
@@ -85,6 +94,9 @@ export default function App() {
       <DesktopOnly />
       <TopBar ctx={ctx} onPick={pick} theme={theme} setTheme={setTheme} />
       <main className="mx-auto max-w-[1360px] px-4 sm:px-6">
+        {ctx === 'botones' ? (
+          <ButtonsSection />
+        ) : (
         <div className="grid items-start gap-6 pt-6 pb-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] lg:gap-10 lg:pt-8">
           <div className="order-2 lg:order-1">
             <PieceList
@@ -109,9 +121,10 @@ export default function App() {
             </p>
           </div>
           <div className="order-1 lg:sticky lg:top-[calc(var(--bar-h,72px)+16px)] lg:order-2">
-            <Preview piece={selected} view={currentView} availableViews={availableViews} onView={setView} />
+            <Preview piece={selected} view={currentView} availableViews={availableViews} reachable={reachable} onView={switchView} />
           </div>
         </div>
+        )}
       </main>
     </>
   )

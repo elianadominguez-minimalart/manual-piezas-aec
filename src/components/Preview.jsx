@@ -17,7 +17,7 @@ const swap = {
 }
 
 // El recuadro que marca la pieza: viaja con resorte de una pieza a otra
-function Zone({ z, zoneRef, children, className = '' }) {
+function Zone({ z, zoneRef, safe = 0, children, className = '' }) {
   return (
     <motion.div
       ref={zoneRef}
@@ -32,10 +32,19 @@ function Zone({ z, zoneRef, children, className = '' }) {
         animate={{ opacity: [0.9, 0], scale: [1, 1.06] }}
         transition={{ duration: 1.6, repeat: Infinity, ease: 'easeOut' }}
       />
+      {/* Franjas de la zona segura (flechas del carrusel), a cada lado */}
+      {safe > 0 && (
+        <>
+          <span aria-hidden="true" className="safe-strip absolute inset-y-0 left-0" style={{ width: `${safe * 100}%` }} />
+          <span aria-hidden="true" className="safe-strip absolute inset-y-0 right-0" style={{ width: `${safe * 100}%` }} />
+        </>
+      )}
       {children}
     </motion.div>
   )
 }
+
+const safeOf = (piece) => (piece.safe ? piece.safe / parseInt(piece.dim, 10) : 0)
 
 // Captura ampliada encima de la página. Se cierra con Esc, con la X o tocando afuera.
 function Lightbox({ shot, view, z, piece, onClose }) {
@@ -101,7 +110,7 @@ function Lightbox({ shot, view, z, piece, onClose }) {
               onLoad={onLoad}
               className={`block h-auto max-w-[min(1200px,calc(100vw-96px))] ${shot.solo ? 'max-h-[calc(100vh-180px)] w-auto' : 'w-[min(1200px,calc(100vw-96px))]'}`}
             />
-            <Zone z={z} zoneRef={zoneRef} />
+            <Zone z={z} zoneRef={zoneRef} safe={safeOf(piece)} />
           </div>
         </div>
       </motion.div>
@@ -147,7 +156,7 @@ function FichaSchematic() {
   )
 }
 
-export default function Preview({ piece, view, availableViews, onView }) {
+export default function Preview({ piece, view, availableViews, reachable, onView }) {
   const stageRef = useRef(null)
   const zoneRef = useRef(null)
   const [zoom, setZoom] = useState(false)
@@ -209,7 +218,7 @@ export default function Preview({ piece, view, availableViews, onView }) {
             alt={`${shot.label}, ${shot.view}`}
             className="block h-auto max-h-[388px] w-auto max-w-full lg:max-h-[calc(100vh-var(--bar-h,72px)-236px)]"
           />
-          <Zone z={z} zoneRef={zoneRef} />
+          <Zone z={z} zoneRef={zoneRef} safe={safeOf(piece)} />
         </div>
       )
     } else {
@@ -225,7 +234,7 @@ export default function Preview({ piece, view, availableViews, onView }) {
             alt={`${shot.label}, ${shot.view}`}
             className="block h-auto w-full"
           />
-          <Zone z={z} zoneRef={zoneRef} />
+          <Zone z={z} zoneRef={zoneRef} safe={safeOf(piece)} />
         </div>
       )
     }
@@ -280,7 +289,7 @@ export default function Preview({ piece, view, availableViews, onView }) {
             <div className="inline-flex rounded-full border border-line/70 bg-surface/60 p-[3px]" role="group" aria-label="Vista">
               {availableViews.map((k) => {
                 const v = SHOTS[k].view
-                const enabled = keys.includes(k)
+                const enabled = reachable ? reachable(k) : keys.includes(k)
                 const on = k === view
                 return (
                   <motion.button

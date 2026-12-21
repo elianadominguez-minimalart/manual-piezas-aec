@@ -27,6 +27,20 @@ export const RULES = {
   ],
 }
 
+// Botones del menú (accesos de la Home y las landings). Los de hoy, en el orden del sitio.
+// Medido en arcorencasa.com (desktop, ventana de 1280 px o más): la fila de botones mide 770 px.
+// Cada botón suma 34,8 px de relleno y borde, y 12 px de separación; cada carácter, unos 8 px (Open Sans 600, 14 px).
+const ROW_PX = 770
+const BUTTON_PX = 34.8 + 12
+const CHAR_PX = 8
+export const BUTTONS = {
+  max: 18,
+  example: 'Aguila Chocolatier',
+  current: ['Lanzamientos', 'Ofertas', 'Ramen', 'Aguila Chocolatier', 'Raptor', 'Navidad'],
+  // Total de caracteres que entran entre todos los botones, según cuántos haya
+  maxTotal: (n) => Math.min(n * 18, Math.floor((ROW_PX + 12 - BUTTON_PX * n) / CHAR_PX)),
+}
+
 // Capturas en public/img
 export const SHOTS = {
   'home-d': { w: 900, h: 2110, label: 'Home', view: 'Desktop' },
@@ -72,11 +86,11 @@ const bgColor = {
 export const CONTEXTS = {
   home: {
     pieces: [
-      { id: 'bp-d', name: 'Banner principal', dev: 'desktop', dim: '1800 × 525', fmt: '.webp', kb: '100 KB', z: { 'home-d': [0.095, 0.047, 0.822, 0.114] },
-        video: videoPieces('desktop', '1920 × 560', '3 MB', '1200 × 350', '100 KB', { 'home-d': [0.095, 0.047, 0.822, 0.114] }) },
+      { id: 'bp-d', name: 'Banner principal', dev: 'desktop', dim: '1800 × 525', fmt: '.webp', kb: '100 KB', z: { 'home-d': [0.1244, 0.054, 0.7611, 0.0948] },
+        video: videoPieces('desktop', '1920 × 560', '3 MB', '1200 × 350', '100 KB', { 'home-d': [0.1244, 0.054, 0.7611, 0.0948] }) },
       { id: 'bi-d', name: 'Banner intermedio', dev: 'desktop', dim: '1800 × 338', fmt: '.webp', kb: '100 KB', z: { 'home-d': [0.095, 0.591, 0.822, 0.078] } },
-      { id: 'bp-m', name: 'Banner principal', dev: 'mobile', dim: '1080 × 810', fmt: '.webp', kb: '50 KB', z: { 'home-m': [0.043, 0.079, 0.915, 0.092] },
-        video: videoPieces('mobile', '720 × 540', '1,5 MB', '360 × 270', '50 KB', { 'home-m': [0.043, 0.079, 0.915, 0.092] }) },
+      { id: 'bp-m', name: 'Banner principal', dev: 'mobile', dim: '1080 × 810', fmt: '.webp', kb: '50 KB', z: { 'home-m': [0.0613, 0.0803, 0.8774, 0.0857] },
+        video: videoPieces('mobile', '720 × 540', '1,5 MB', '360 × 270', '50 KB', { 'home-m': [0.0613, 0.0803, 0.8774, 0.0857] }) },
       { id: 'bi-m', name: 'Banner intermedio', dev: 'mobile', dim: '1080 × 810', fmt: '.webp', kb: '50 KB', z: { 'home-m': [0, 0.662, 1, 0.102] } },
       { id: 'bt', name: 'Banner tarjeta', dev: 'ambos', dim: '428 × 525', fmt: '.webp', kb: '50 KB', note: 'Un mismo archivo para desktop y mobile.',
         z: { 'home-d': [0.706, 0.198, 0.211, 0.103], 'home-m': [0.156, 0.22, 0.6, 0.113] } },
@@ -128,6 +142,8 @@ export const CONTEXTS = {
       bgColor,
     ],
   },
+  // Sección sin piezas: se arma aparte (ButtonsSection)
+  botones: { pieces: [] },
   ficha: {
     pieces: [
       { id: 'video', name: 'Video de la galería', dev: 'ambos', dim: '1920 × 1080', fmt: '.mp4 (H.264 + AAC)', kb: '20 MB',
@@ -137,6 +153,18 @@ export const CONTEXTS = {
     ],
   },
 }
+
+// Zona segura de las flechas del banner principal de la Home (carrusel).
+// Flecha de 30 px (prod: 31 × 29; Figma: 30 × 30) a 14,5 px del borde en desktop y a 8 px en mobile.
+// Pasado a px del archivo con el banner más chico en pantalla (desktop 800 px de ancho, mobile 328 px), con margen:
+// desktop 100 px de 1800, mobile 130 px de 1080, a cada lado y en todo el alto. Videos y portadas, en la misma proporción.
+const SAFE = { desktop: 100 / 1800, mobile: 130 / 1080 }
+export const ARROW_NOTE = 'Zona reservada para las flechas de navegación del carrusel. No ubicar textos, precios, logos ni legales dentro de estas franjas.'
+const withSafe = (p) => {
+  p.safe = Math.round(parseInt(p.dim, 10) * SAFE[p.dev])
+  return p
+}
+for (const p of CONTEXTS.home.pieces) if (p.id === 'bp-d' || p.id === 'bp-m') [p, ...p.video].forEach(withSafe)
 
 // Pares desktop ↔ mobile: misma pieza (mismo nombre) en los dos dispositivos.
 // Una versión no puede existir sin la otra, así que cada una conoce a su par.
@@ -158,6 +186,7 @@ export const TOP = [
   ['event', 'Home event'],
   ['recetas', 'Recetas'],
   ['ficha', 'Ficha de producto'],
+  ['botones', 'Botones'],
 ]
 
 export const TITLES = {
@@ -168,6 +197,7 @@ export const TITLES = {
   event: 'Home event',
   recetas: 'Recetas',
   ficha: 'Ficha de producto',
+  botones: 'Botones del menú',
 }
 
 export const VARIANTS = [
@@ -184,7 +214,7 @@ export const DEVICES = [
 
 export const HASH = {
   home: 'home', event: 'home-event', recetas: 'recetas',
-  mic1: 'micrositio-1', mic2: 'micrositio-2', mic3: 'micrositio-3', ficha: 'ficha',
+  mic1: 'micrositio-1', mic2: 'micrositio-2', mic3: 'micrositio-3', ficha: 'ficha', botones: 'botones',
 }
 
 export const devName = (d) => (d === 'ambos' ? 'Desktop y mobile' : d === 'desktop' ? 'Desktop' : 'Mobile')

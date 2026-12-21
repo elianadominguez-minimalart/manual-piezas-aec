@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { VIDEO_NOTE } from '../data'
+import { ARROW_NOTE, VIDEO_NOTE } from '../data'
 import { DUR, SPRING, collapse, itemVariants } from '../motion'
 import { CheckIcon, ChevronIcon, DeviceIcon, ImageIcon, VideoIcon } from './Icons'
 
@@ -18,6 +18,37 @@ function Chips({ chips = [] }) {
       {c}
     </span>
   ))
+}
+
+// Esquema de la pieza con la zona segura de las flechas: franjas a cada lado, en todo el alto
+function SafeZone({ p }) {
+  const [w, h] = p.dim.split('×').map((n) => parseInt(n, 10))
+  const pct = `${(p.safe / w) * 100}%`
+  const strip = (side) => (
+    <div className={`safe-strip absolute inset-y-0 ${side}-0 grid place-items-center`} style={{ width: pct }}>
+      <span className="absolute top-1 left-1/2 -translate-x-1/2 rounded bg-surface/90 px-1 font-mono text-[10px] text-warn tabular-nums">{p.safe}</span>
+      <span className="grid size-6 place-items-center rounded-full bg-white text-[#16202c] shadow-[0_1px_4px_rgba(0,0,0,.25)]">
+        <svg viewBox="0 0 24 24" className={`size-3.5 ${side === 'right' ? '' : 'rotate-180'}`} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="m9 6 6 6-6 6" />
+        </svg>
+      </span>
+    </div>
+  )
+  return (
+    <div className="w-full">
+      <p className="m-0 mb-1.5 text-[13px] font-semibold text-fg">
+        Zona segura de las flechas: <span className="font-mono tabular-nums">{p.safe} px</span> a cada lado
+      </p>
+      <div className={`relative w-full overflow-hidden rounded-lg border border-line bg-sunk ${p.dev === 'mobile' ? 'max-w-[260px]' : 'max-w-[520px]'}`} style={{ aspectRatio: `${w} / ${h}` }}>
+        {strip('left')}
+        {strip('right')}
+        <span className="absolute inset-0 grid place-items-center px-[16%] text-center text-[11.5px] leading-tight text-muted">
+          Área de contenido
+        </span>
+      </div>
+      <p className="m-0 mt-1.5 max-w-[62ch] text-[12.5px] text-muted">{ARROW_NOTE}</p>
+    </div>
+  )
 }
 
 // Una versión de la pieza (desktop, mobile o ambos): se toca para verla en la captura y abrir sus notas
@@ -73,6 +104,7 @@ function Row({ p, selectedId, doneMap, onSelect, onToggleDone, showChips }) {
         {selected && (
           <motion.div key="body" {...collapse} className="overflow-hidden">
             <div className="flex flex-wrap items-end gap-x-4 gap-y-2 px-3 pt-0.5 pb-3">
+              {p.safe && <SafeZone p={p} />}
               {p.note && <p className="m-0 max-w-[62ch] flex-1 basis-64 text-[13.5px] leading-relaxed text-muted">{p.note}</p>}
               <motion.button
                 type="button"

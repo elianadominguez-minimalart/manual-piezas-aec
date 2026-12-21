@@ -1,6 +1,6 @@
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
 import { DUR, EASE_OUT, SPRING, itemVariants, listVariants } from '../motion'
-import { DeviceIcon } from './Icons'
+import { BookIcon, DeviceIcon } from './Icons'
 import PieceCard from './PieceCard'
 
 const tagStyle = {
@@ -43,6 +43,28 @@ export default function PieceList({ ctx, title, pieces, all, selectedId, doneMap
             <p className="m-0 mt-1 text-[13.5px] text-muted">Tocá una pieza para ver dónde va y sus notas.</p>
           </motion.div>
         </AnimatePresence>
+      </div>
+
+      {/* Aviso: las reglas generales valen para todas las piezas y no siempre se ven */}
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-blue/30 bg-blue-soft/60 px-4 py-3">
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface text-blue">
+          <BookIcon className="size-[18px]" />
+        </span>
+        <p className="m-0 min-w-0 flex-1 basis-60 text-[13.5px] leading-snug text-fg">
+          <b className="font-semibold">Antes de entregar, revisá las reglas generales.</b>{' '}
+          <span className="text-muted">Formato, peso y nombre del archivo valen para todas las piezas, además de las medidas de cada una.</span>
+        </p>
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.96 }}
+          onClick={() => {
+            window.scrollTo({ top: 0 })
+            window.dispatchEvent(new Event('open-rules'))
+          }}
+          className="shrink-0 cursor-pointer rounded-full bg-blue px-3.5 py-1.5 text-[13px] font-semibold text-white transition-[filter] hover:brightness-110"
+        >
+          Ver reglas generales
+        </motion.button>
       </div>
 
       <div className="mt-4 flex items-center gap-3 text-[13px] text-muted tabular-nums" aria-live="polite">

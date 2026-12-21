@@ -46,6 +46,12 @@ function ThemeToggle({ theme, setTheme }) {
 function RulesMenu() {
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
+  // El aviso de la lista abre este panel desde afuera
+  useEffect(() => {
+    const onOpen = () => setOpen(true)
+    window.addEventListener('open-rules', onOpen)
+    return () => window.removeEventListener('open-rules', onOpen)
+  }, [])
   useEffect(() => {
     if (!open) return
     const onDown = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false)
@@ -81,7 +87,7 @@ function RulesMenu() {
             animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: DUR.base, ease: EASE_OUT } }}
             exit={{ opacity: 0, y: -6, scale: 0.98, transition: { duration: DUR.fast } }}
             style={{ transformOrigin: 'top right' }}
-            className="soft-lg absolute right-0 z-30 mt-2.5 w-[min(92vw,420px)] rounded-2xl border border-line bg-surface p-5 text-fg"
+            className="soft-lg absolute right-0 z-30 mt-2.5 max-h-[calc(100dvh-var(--bar-h,72px)-24px)] w-[min(92vw,420px)] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-surface p-5 text-fg"
           >
             <div className="mb-3 flex items-start justify-between gap-3">
               <p className="m-0 font-display text-base font-semibold">Reglas para todas las piezas</p>
