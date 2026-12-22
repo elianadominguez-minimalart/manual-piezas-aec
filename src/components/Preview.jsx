@@ -32,11 +32,11 @@ function Zone({ z, zoneRef, safe = 0, children, className = '' }) {
         animate={{ opacity: [0.9, 0], scale: [1, 1.06] }}
         transition={{ duration: 1.6, repeat: Infinity, ease: 'easeOut' }}
       />
-      {/* Franjas de la zona segura (flechas del carrusel), a cada lado */}
+      {/* Zona segura (flechas del carrusel): un recuadro a cada lado, centrado en el alto */}
       {safe > 0 && (
         <>
-          <span aria-hidden="true" className="safe-strip absolute inset-y-0 left-0" style={{ width: `${safe * 100}%` }} />
-          <span aria-hidden="true" className="safe-strip absolute inset-y-0 right-0" style={{ width: `${safe * 100}%` }} />
+          <span aria-hidden="true" className="safe-strip absolute top-1/2 left-0 aspect-square -translate-y-1/2" style={{ width: `${safe * 100}%` }} />
+          <span aria-hidden="true" className="safe-strip absolute top-1/2 right-0 aspect-square -translate-y-1/2" style={{ width: `${safe * 100}%` }} />
         </>
       )}
       {children}

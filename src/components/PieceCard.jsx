@@ -20,14 +20,14 @@ function Chips({ chips = [] }) {
   ))
 }
 
-// Esquema de la pieza con la zona segura de las flechas: franjas a cada lado, en todo el alto
+// Esquema de la pieza con la zona segura de las flechas: un recuadro a cada lado, centrado en el alto
 function SafeZone({ p }) {
   const [w, h] = p.dim.split('×').map((n) => parseInt(n, 10))
   const pct = `${(p.safe / w) * 100}%`
   const strip = (side) => (
-    <div className={`safe-strip absolute inset-y-0 ${side}-0 grid place-items-center`} style={{ width: pct }}>
-      <span className="absolute top-1 left-1/2 -translate-x-1/2 rounded bg-surface/90 px-1 font-mono text-[10px] text-warn tabular-nums">{p.safe}</span>
-      <span className="grid size-6 place-items-center rounded-full bg-white text-[#16202c] shadow-[0_1px_4px_rgba(0,0,0,.25)]">
+    <div className={`safe-strip absolute top-1/2 ${side}-0 grid aspect-square -translate-y-1/2 place-items-center`} style={{ width: pct }}>
+      <span className="absolute bottom-full left-1/2 mb-1 -translate-x-1/2 px-1 font-mono text-[10px] text-warn tabular-nums">{p.safe}</span>
+      <span className="grid size-5 place-items-center rounded-full bg-white text-[#16202c] shadow-[0_1px_4px_rgba(0,0,0,.25)]">
         <svg viewBox="0 0 24 24" className={`size-3.5 ${side === 'right' ? '' : 'rotate-180'}`} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="m9 6 6 6-6 6" />
         </svg>
@@ -37,7 +37,7 @@ function SafeZone({ p }) {
   return (
     <div className="w-full">
       <p className="m-0 mb-1.5 text-[13px] font-semibold text-fg">
-        Zona segura de las flechas: <span className="font-mono tabular-nums">{p.safe} px</span> a cada lado
+        Zona segura de las flechas: <span className="font-mono tabular-nums">{p.safe} × {p.safe} px</span> a cada lado, centrada en el alto
       </p>
       <div className={`relative w-full overflow-hidden rounded-lg border border-line bg-sunk ${p.dev === 'mobile' ? 'max-w-[260px]' : 'max-w-[520px]'}`} style={{ aspectRatio: `${w} / ${h}` }}>
         {strip('left')}

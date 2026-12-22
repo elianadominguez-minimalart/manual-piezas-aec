@@ -157,9 +157,9 @@ export const CONTEXTS = {
 // Zona segura de las flechas del banner principal de la Home (carrusel).
 // Flechas: desktop, círculo de 31 × 29 px (como en prod) a 14,5 px del borde; mobile, círculo de 24 px a 8 px (Figma).
 // Validado en arcorencasa.com con las flechas recreadas: cubre desde iPad vertical (810 px) en desktop y desde 360 px en mobile.
-// Desktop 110 px de 1800, mobile 115 px de 1080, a cada lado y en todo el alto. Videos y portadas, en la misma proporción.
+// Desktop 110 px de 1800, mobile 115 px de 1080, en un recuadro cuadrado a cada lado, centrado en el alto. Videos y portadas, en la misma proporción.
 const SAFE = { desktop: 110 / 1800, mobile: 115 / 1080 }
-export const ARROW_NOTE = 'Zona reservada para las flechas de navegación del carrusel. No ubicar textos, precios, logos ni legales dentro de estas franjas.'
+export const ARROW_NOTE = 'Zona reservada para las flechas de navegación del carrusel. No ubicar textos, precios, logos ni legales dentro de estos recuadros.'
 const withSafe = (p) => {
   p.safe = Math.round(parseInt(p.dim, 10) * SAFE[p.dev])
   return p
